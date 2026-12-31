@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Mitsingen</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="vendor/peerjs.min.js"></script>
+<script type="module" src="js/tv.js"></script>
+</head>
+<body class="tv" data-view="start">
+<section class="view" id="start">
+  <h1>Mitsingen</h1>
+  <button id="go" autofocus>Los geht’s</button>
+  <p>Drücke OK auf der Fernbedienung.</p>
+</section>
+<section class="view" id="pair">
+  <div id="qr" role="img" aria-label="QR-Code zum Verbinden"></div>
+  <div>
+    <h1 id="pairTitle">Handy verbinden</h1>
+    <p>Scanne den Code mit der Kamera. Dein Handy wird zum Mikrofon.</p>
+    <p class="code" id="code"></p>
+    <p id="pairStatus" role="status">Verbindung wird vorbereitet …</p>
+  </div>
+</section>
+<section class="view" id="sing">
+  <div class="stage">
+    <div id="video"><div id="player"></div></div>
+    <aside>
+      <div><h2 id="title"></h2><p id="mode"></p></div>
+      <div><p id="score">0</p><p>Punkte</p></div>
+      <p id="notice" role="status"></p>
+    </aside>
+  </div>
+  <canvas id="lane"></canvas>
+  <div id="lyrics"><p id="now"></p><p id="next"></p></div>
+</section>
+<section class="view" id="result">
+  <p id="resultTitle"></p>
+  <h1 id="verdict"></h1>
+  <p id="finalScore"></p>
+  <p id="resultMode"></p>
+</section>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Mitsingen – Mikrofon</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="vendor/peerjs.min.js"></script>
+<script type="module" src="js/handy.js"></script>
+</head>
+<body class="phone" data-view="join">
+<header>
+  <strong>Mitsingen</strong>
+  <span id="status" role="status">Nicht verbunden</span>
+</header>
+<div class="meter" id="meterBox" aria-hidden="true"><i id="meter"></i></div>
+<p id="msg" role="alert" hidden></p>
+
+<main>
+<section class="view" id="join">
+  <h1>Mit dem TV verbinden</h1>
+  <label>Code vom Fernseher <input id="code" autocomplete="off" autocapitalize="characters" maxlength="8"></label>
+  <button id="connect" class="main">Mikrofon einschalten und verbinden</button>
+  <p>Die Tonhöhe wird auf diesem Gerät berechnet. Deine Stimme wird nicht aufgenommen oder verschickt.</p>
+</section>
+
+<section class="view" id="search">
+  <form id="searchForm">
+    <label for="q">Lied suchen oder YouTube-Link einfügen</label>
+    <div class="row"><input id="q" type="search" enterkeyhint="search" placeholder="Titel oder Interpret"><button class="main">Suchen</button></div>
+    <label class="check"><input id="karaokeOnly" type="checkbox" checked> Karaoke-Versionen suchen</label>
+  </form>
+  <div id="results" class="list"></div>
+</section>
+
+<section class="view" id="library">
+  <h1>Lieder mit Noten</h1>
+  <p>Mit einer UltraStar-Datei (.txt) zählt jeder getroffene Ton.</p>
+  <label class="file main">Notendatei hinzufügen<input id="file" type="file" accept=".txt,text/plain" multiple></label>
+  <div id="songs" class="list"></div>
+</section>
+
+<section class="view" id="prepare">
+  <h1>Lied vorbereiten</h1>
+  <label>Titel <input id="pTitle"></label>
+  <label>Punkte nach <select id="pNotes"></select></label>
+  <div id="lyricsBox">
+    <button id="findLyrics">Liedtext suchen</button>
+    <label>Liedtext <select id="pLyrics"><option value="">Ohne Text</option></select></label>
+  </div>
+  <button id="start" class="main">Auf dem TV starten</button>
+  <button id="cancel">Zurück</button>
+</section>
+
+<section class="view" id="play">
+  <h1 id="playTitle"></h1>
+  <p class="big" id="playScore">0</p>
+  <p id="playState"></p>
+  <div class="row"><button id="pause" class="main">Pause</button><button id="restart">Von vorn</button><button id="stop">Beenden</button></div>
+  <h2>Text und Noten verschieben</h2>
+  <div class="row"><button id="earlier">Früher</button><output id="offset">0,0 s</output><button id="later">Später</button></div>
+  <p>Kommt der Text vor dem Gesang, tippe auf „Später“.</p>
+</section>
+
+<section class="view" id="settings">
+  <h1>Einstellungen</h1>
+  <h2>YouTube-Suche</h2>
+  <label>API-Schlüssel <input id="key" type="password" autocomplete="off"></label>
+  <button id="saveKey">Schlüssel speichern</button>
+  <p>Der Schlüssel bleibt in diesem Browser. Die Anleitung steht in der README. Ohne Schlüssel kannst du YouTube-Links einfügen.</p>
+  <h2>Verzögerung</h2>
+  <p>Halte das Handy so, dass es den Fernseher hört, und bleib kurz still. Der TV spielt fünf Töne.</p>
+  <button id="calibrate">Automatisch messen</button>
+  <label>Verzögerung: <output id="latencyOut"></output><input id="latency" type="range" min="0" max="800" step="10"></label>
+  <h2>Mikrofon</h2>
+  <label>Mindestlautstärke<input id="gate" type="range" min="1" max="60"></label>
+  <p>Stell den Regler so ein, dass der Pegel oben beim Singen gelb wird, beim Ton des Fernsehers aber nicht.</p>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-go="search">Suche</button><button data-go="library">Noten</button><button data-go="play" id="navPlay" hidden>Läuft</button><button data-go="settings">Einstellungen</button>
+</nav>
+</body>
+</html>
