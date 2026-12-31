@@ -5,6 +5,7 @@ import { parseLrc, cleanTitle } from '../js/lrc.js';
 import { detectPitch, freqToMidi, midiToFreq } from '../js/pitch.js';
 import { NoteScorer, FreeScorer, pitchDiff } from '../js/score.js';
 import { MediaClock, ClockSync, latencyFrom } from '../js/clock.js';
+import { searchError } from '../js/search-error.js';
 import { DEMO } from '../js/demo.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} ≈ ${b}`);
@@ -91,4 +92,15 @@ test('Uhren', () => {
   assert.equal(s.offset, 1000);
   assert.equal(latencyFrom([200, 210, 205, 700]), 205 + 5);
   assert.equal(latencyFrom([100, 300, 500, 700]), null);
+});
+
+test('Suchfehler nennen den Grund', () => {
+  const err = (detail, reason = 'forbidden') => ({ error: { message: 'Requests are <b>blocked</b>.', errors: [{ reason }], details: detail ? [{ reason: detail }] : [] } });
+  const o = 'https://x.github.io';
+  assert.match(searchError(403, err('API_KEY_SERVICE_BLOCKED'), o), /API-Einschränkungen/);
+  assert.match(searchError(403, err('API_KEY_HTTP_REFERRER_BLOCKED'), o), /https:\/\/x\.github\.io\/\*/);
+  assert.match(searchError(403, err('SERVICE_DISABLED', 'accessNotConfigured'), o), /nicht aktiviert/);
+  assert.match(searchError(403, err(null, 'quotaExceeded'), o), /Suchkontingent/);
+  assert.equal(searchError(403, err('NEU'), o), 'YouTube meldet Fehler 403 (NEU). Requests are blocked.');
+  assert.equal(searchError(500, null, o), 'YouTube meldet Fehler 500.');
 });

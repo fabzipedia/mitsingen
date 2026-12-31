@@ -3,6 +3,7 @@ import { decodeText, parseUltraStar, youtubeId } from './ultrastar.js';
 import { cleanTitle } from './lrc.js';
 import { detectPitch, freqToMidi, rms } from './pitch.js';
 import { ClockSync } from './clock.js';
+import { searchError } from './search-error.js';
 import { DEMO } from './demo.js';
 
 const $ = (id) => document.getElementById(id);
@@ -173,15 +174,6 @@ function item({ title, sub, img, onPick, onDelete }) {
 const plain = (html) => new DOMParser().parseFromString(html, 'text/html').body.textContent; // YouTube liefert &amp; usw.
 const note = (text) => Object.assign(document.createElement('p'), { textContent: text });
 
-const SEARCH_ERRORS = {
-  quotaExceeded: 'Das Suchkontingent für heute ist aufgebraucht. YouTube-Links gehen weiterhin.',
-  rateLimitExceeded: 'Das Suchkontingent ist gerade aufgebraucht. YouTube-Links gehen weiterhin.',
-  accessNotConfigured: 'Aktiviere in der Google Cloud Console die „YouTube Data API v3“.',
-  SERVICE_DISABLED: 'Aktiviere in der Google Cloud Console die „YouTube Data API v3“.',
-  API_KEY_INVALID: 'Der API-Schlüssel ist ungültig. Prüfe ihn in den Einstellungen.',
-  API_KEY_HTTP_REFERRER_BLOCKED: 'Der API-Schlüssel ist für diese Webadresse nicht freigegeben.',
-};
-
 $('searchForm').onsubmit = async (e) => {
   e.preventDefault();
   $('q').blur();
@@ -201,18 +193,15 @@ $('searchForm').onsubmit = async (e) => {
     });
     const res = await fetch(`https://www.googleapis.com/youtube/v3/search?${params}`);
     const data = await res.json();
-    if (!res.ok) {
-      const reasons = [...(data.error?.details ?? []), ...(data.error?.errors ?? [])].map((x) => x.reason);
-      throw new Error(SEARCH_ERRORS[reasons.find((r) => SEARCH_ERRORS[r])] ?? `YouTube meldet Fehler ${res.status}.`);
-    }
+    if (!res.ok) throw new Error(searchError(res.status, data, location.origin));
     const rows = data.items.filter((v) => v.id?.videoId).map((v) => {
       const title = plain(v.snippet.title);
       return item({ title, sub: plain(v.snippet.channelTitle), img: v.snippet.thumbnails?.medium?.url, onPick: () => prepare({ videoId: v.id.videoId, title }) });
     });
     $('results').replaceChildren(...(rows.length ? rows : [note('Nichts gefunden. Versuche es mit weniger Wörtern.')]));
   } catch (err) {
-    $('results').replaceChildren();
-    say(err instanceof TypeError ? 'Die Suche ist nicht erreichbar. Prüfe das Internet.' : err.message);
+    // Bleibt stehen, damit man die Anleitung in Ruhe lesen kann.
+    $('results').replaceChildren(note(err instanceof TypeError ? 'Die Suche ist nicht erreichbar. Prüfe das Internet.' : err.message));
   }
 };
 
